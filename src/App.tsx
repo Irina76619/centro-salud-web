@@ -14,6 +14,7 @@ import MisCitas from './pages/medico/MisCitas';
 import MisPacientes from './pages/medico/MisPacientes';
 import HistorialPaciente from './pages/medico/HistorialPaciente';
 import MiHorario from './pages/medico/MiHorario';
+import { AvisoServidor } from './components/AvisoServidor';
 
 // Las pantallas con gráficos (recharts) se cargan bajo demanda para que el inicio sea más rápido
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
@@ -28,6 +29,8 @@ function Raiz() {
 export default function App() {
   return (
     <Suspense fallback={<Cargando />}>
+    <AvisoServidor />
+    <Routes></Routes>
     <Routes>
       <Route path="/login" element={<Login />} />
 

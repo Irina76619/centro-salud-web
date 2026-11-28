@@ -106,13 +106,19 @@ export function Confirmar({ abierto, titulo, texto, textoBoton = 'Eliminar', tex
 }
 
 // ---------- Estado de cita ----------
+// ---------- Estado de cita ----------
 const ESTILO_ESTADO: Record<EstadoCita, string> = {
   PENDIENTE: 'bg-pending-tint text-pending',
   ATENDIDA: 'bg-ok-tint text-ok',
   CANCELADA: 'bg-cancel-tint text-cancel',
+  NO_ASISTIO: 'bg-line text-ink-soft',
 };
-const TEXTO_ESTADO: Record<EstadoCita, string> = { PENDIENTE: 'Pendiente', ATENDIDA: 'Atendida', CANCELADA: 'Cancelada' };
-export const COLOR_PUNTO: Record<EstadoCita, string> = { PENDIENTE: 'bg-pending', ATENDIDA: 'bg-ok', CANCELADA: 'bg-cancel' };
+export const TEXTO_ESTADO: Record<EstadoCita, string> = {
+  PENDIENTE: 'Pendiente', ATENDIDA: 'Atendida', CANCELADA: 'Cancelada', NO_ASISTIO: 'No asistió',
+};
+export const COLOR_PUNTO: Record<EstadoCita, string> = {
+  PENDIENTE: 'bg-pending', ATENDIDA: 'bg-ok', CANCELADA: 'bg-cancel', NO_ASISTIO: 'bg-ink-soft',
+};
 
 export function EstadoBadge({ estado }: { estado: EstadoCita }) {
   return (

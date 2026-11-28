@@ -1,6 +1,6 @@
 // Cliente HTTP único: agrega el token, convierte errores del backend en ApiError.
 
-const BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8080').replace(/\/$/, '');
+export const BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8080').replace(/\/$/, '');
 export const SESION_KEY = 'cs_sesion';
 
 export class ApiError extends Error {

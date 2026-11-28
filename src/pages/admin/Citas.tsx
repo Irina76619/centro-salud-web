@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Ban } from 'lucide-react';
+import { Ban, UserX } from 'lucide-react';
 import { api, mensajeDeError } from '../../api/client';
 import type { Cita, EstadoCita, Medico, Paciente } from '../../api/types';
 import { useLista } from '../../api/hooks';
@@ -17,6 +17,7 @@ export default function Citas() {
   const [estado, setEstado] = useState<EstadoCita | ''>('');
   const [medicoId, setMedicoId] = useState('');
   const [aCancelar, setACancelar] = useState<Cita | null>(null);
+  const [aNoAsistio, setANoAsistio] = useState<Cita | null>(null);
 
   const cancelar = useMutation({
     mutationFn: (c: Cita) => api<Cita>(`/api/admin/citas/${c.id}/cancelar`, { method: 'PATCH' }),
@@ -24,11 +25,17 @@ export default function Citas() {
     onError: (e) => { toast.error(mensajeDeError(e)); setACancelar(null); },
   });
 
+  const noAsistio = useMutation({
+    mutationFn: (c: Cita) => api<Cita>(`/api/admin/citas/${c.id}/no-asistio`, { method: 'PATCH' }),
+    onSuccess: () => { toast.ok('Cita marcada como no asistió'); setANoAsistio(null); qc.invalidateQueries(); },
+    onError: (e) => { toast.error(mensajeDeError(e)); setANoAsistio(null); },
+  });
+
   return (
     <>
       <CrudPage<Cita>
         titulo="Citas"
-        subtitulo="Agenda del centro. Una cita pendiente puede reprogramarse o cancelarse."
+        subtitulo="Agenda del centro. Una cita pendiente puede reprogramarse, cancelarse o marcarse como no asistió."
         textoNuevo="Nueva cita"
         tituloCrear="Agendar cita"
         tituloEditar="Reprogramar cita"
@@ -42,6 +49,7 @@ export default function Citas() {
               <option value="PENDIENTE">Pendientes</option>
               <option value="ATENDIDA">Atendidas</option>
               <option value="CANCELADA">Canceladas</option>
+              <option value="NO_ASISTIO">No asistió</option>
             </select>
             <select aria-label="Filtrar por médico" value={medicoId} onChange={(e) => setMedicoId(e.target.value)} className={`${inputClass} w-auto max-w-[220px]`}>
               <option value="">Todos los médicos</option>
@@ -69,9 +77,13 @@ export default function Citas() {
           { nombre: 'motivo', etiqueta: 'Motivo de la consulta', completo: true, placeholder: 'Ej. Control de presión' },
         ]}
         puedeEditar={(c) => c.estado === 'PENDIENTE'}
+        puedeEliminar={(c) => c.estado !== 'ATENDIDA' && c.estado !== 'NO_ASISTIO'}
         acciones={(c) =>
           c.estado === 'PENDIENTE' ? (
-            <Button variante="ghost" pequeno onClick={() => setACancelar(c)}><Ban className="size-4" aria-hidden /> Cancelar</Button>
+            <>
+              <Button variante="ghost" pequeno onClick={() => setANoAsistio(c)}><UserX className="size-4" aria-hidden /> No asistió</Button>
+              <Button variante="ghost" pequeno onClick={() => setACancelar(c)}><Ban className="size-4" aria-hidden /> Cancelar</Button>
+            </>
           ) : null
         }
         textoEliminar={(c) => <>Se eliminará la cita de <strong>{c.paciente}</strong> del {fechaHora(c.fechaHora)}, con sus recetas. El historial clínico se conserva. Para dejar constancia sin borrar, mejor cancela la cita.</>}
@@ -87,6 +99,17 @@ export default function Citas() {
         cargando={cancelar.isPending}
         onConfirmar={() => aCancelar && cancelar.mutate(aCancelar)}
         onCerrar={() => setACancelar(null)}
+      />
+
+      <Confirmar
+        abierto={aNoAsistio !== null}
+        titulo="¿Marcar como no asistió?"
+        texto={aNoAsistio && <>La cita de <strong>{aNoAsistio.paciente}</strong> del {fechaHora(aNoAsistio.fechaHora)} quedará como «no asistió» y el horario volverá a estar libre. No se podrá reprogramar ni eliminar; si el paciente quiere otra hora, registra una cita nueva.</>}
+        textoBoton="Marcar no asistió"
+        textoCerrar="Volver"
+        cargando={noAsistio.isPending}
+        onConfirmar={() => aNoAsistio && noAsistio.mutate(aNoAsistio)}
+        onCerrar={() => setANoAsistio(null)}
       />
     </>
   );

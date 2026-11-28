@@ -9,7 +9,8 @@ import { Button, Cargando, ErrorCaja, EstadoBadge, PageHeader, Panel, Tabla, Vac
 import { fechaHora } from '../../lib/fechas';
 
 const FILTROS: { v: EstadoCita | ''; t: string }[] = [
-  { v: '', t: 'Todas' }, { v: 'PENDIENTE', t: 'Pendientes' }, { v: 'ATENDIDA', t: 'Atendidas' }, { v: 'CANCELADA', t: 'Canceladas' },
+  { v: '', t: 'Todas' }, { v: 'PENDIENTE', t: 'Pendientes' }, { v: 'ATENDIDA', t: 'Atendidas' },
+  { v: 'CANCELADA', t: 'Canceladas' }, { v: 'NO_ASISTIO', t: 'No asistió' },
 ];
 
 export default function MisCitas() {

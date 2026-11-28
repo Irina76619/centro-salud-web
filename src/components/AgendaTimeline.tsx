@@ -7,6 +7,7 @@ const BORDE: Record<Cita['estado'], string> = {
   PENDIENTE: 'border-l-pending',
   ATENDIDA: 'border-l-ok',
   CANCELADA: 'border-l-cancel',
+  NO_ASISTIO: 'border-l-ink-soft',
 };
 
 /**

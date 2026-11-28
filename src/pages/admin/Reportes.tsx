@@ -3,12 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Download } from 'lucide-react';
 import { api, mensajeDeError } from '../../api/client';
-import type { Conteo, GrupoCitas, HistorialDetalle, Paciente, ReporteCitas } from '../../api/types';
 import { useLista } from '../../api/hooks';
 import { HistorialLista } from '../../components/HistorialLista';
 import { TablaCitas } from '../../components/TablaCitas';
-import { Button, Cargando, ErrorCaja, PageHeader, Panel, Vacio, inputClass } from '../../components/ui';
 import { exportarCsv, fecha, fechaHora, hoyISO, NOMBRES_MES } from '../../lib/fechas';
+import type { Conteo, GrupoCitas, HistorialDetalle, NoAsistidasMedico, Paciente, ReporteCitas } from '../../api/types';
+import { Button, Cargando, ErrorCaja, PageHeader, Panel, Tabla, TEXTO_ESTADO, Vacio, inputClass, td, th } from '../../components/ui';
 
 const PESTANAS = [
   { id: 'medico', texto: 'Por médico' },
@@ -16,7 +16,8 @@ const PESTANAS = [
   { id: 'dia', texto: 'Por día' },
   { id: 'mes', texto: 'Por mes' },
   { id: 'historial', texto: 'Historial de un paciente' },
-  { id: 'recetas', texto: 'Recetas y tratamientos' },
+    { id: 'recetas', texto: 'Recetas y tratamientos' },
+  { id: 'noasistidas', texto: 'No asistidas por médico' },
 ] as const;
 type Pestana = (typeof PESTANAS)[number]['id'];
 
@@ -52,6 +53,7 @@ export default function Reportes() {
         {activa === 'mes' && <PorMes />}
         {activa === 'historial' && <HistorialPaciente />}
         {activa === 'recetas' && <Recetas />}
+        {activa === 'noasistidas' && <NoAsistidas />}
       </div>
     </>
   );
@@ -67,7 +69,7 @@ function Estado<T>({ q, children }: { q: { isPending: boolean; isError: boolean;
 function csvCitas(nombre: string, citas: GrupoCitas['citas']) {
   exportarCsv(`${nombre}.csv`, [
     ['Fecha y hora', 'Paciente', 'DNI', 'Médico', 'Especialidad', 'Motivo', 'Estado'],
-    ...citas.map((c) => [fechaHora(c.fechaHora), c.paciente, c.pacienteDni, c.medico, c.especialidad, c.motivo, c.estado]),
+    ...citas.map((c) => [fechaHora(c.fechaHora), c.paciente, c.pacienteDni, c.medico, c.especialidad, c.motivo, TEXTO_ESTADO[c.estado]]),
   ]);
 }
 
@@ -328,6 +330,54 @@ function Recetas() {
           </div>
         );
       }}
+    </Estado>
+  );
+}
+
+// ---------- Citas no asistidas por médico ----------
+function NoAsistidas() {
+  const q = useQuery({
+    queryKey: ['/api/admin/reportes/no-asistidas-por-medico'],
+    queryFn: () => api<NoAsistidasMedico[]>('/api/admin/reportes/no-asistidas-por-medico'),
+  });
+
+  return (
+    <Estado q={q}>
+      {(filas) => (
+        <Panel>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-5">
+            <h2 className="text-lg font-bold">Citas no asistidas por médico</h2>
+            <Button
+              variante="secondary"
+              pequeno
+              onClick={() =>
+                exportarCsv('citas-no-asistidas-por-medico.csv', [
+                  ['Médico', 'Especialidad', 'Inasistencias'],
+                  ...filas.map((f) => [f.medico, f.especialidad, String(f.inasistencias)]),
+                ])
+              }
+            >
+              <Download className="size-4" aria-hidden /> Exportar CSV
+            </Button>
+          </div>
+          {filas.length === 0 ? <Vacio titulo="Sin médicos" texto="No hay médicos registrados." /> : (
+            <Tabla>
+              <thead className="border-b border-line bg-canvas/60">
+                <tr><th className={th}>Médico</th><th className={th}>Especialidad</th><th className={`${th} text-right`}>Inasistencias</th></tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {filas.map((f) => (
+                  <tr key={`${f.medico}-${f.especialidad}`}>
+                    <td className={`${td} font-semibold`}>{f.medico}</td>
+                    <td className={td}>{f.especialidad}</td>
+                    <td className={`${td} text-right tabular-nums`}>{f.inasistencias}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </Tabla>
+          )}
+        </Panel>
+      )}
     </Estado>
   );
 }

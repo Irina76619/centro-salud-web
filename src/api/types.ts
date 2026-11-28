@@ -1,7 +1,7 @@
 // Tipos que reflejan los DTOs de respuesta del backend (Respuestas.java)
 
 export type Rol = 'ADMIN' | 'MEDICO';
-export type EstadoCita = 'PENDIENTE' | 'ATENDIDA' | 'CANCELADA';
+export type EstadoCita = 'PENDIENTE' | 'ATENDIDA' | 'CANCELADA' | 'NO_ASISTIO';
 
 export interface LoginRes { token: string; rol: Rol; id: number; nombre: string; detalle: string }
 export interface Especialidad { id: number; nombre: string }
@@ -28,3 +28,4 @@ export interface Dashboard {
   pacientes: number; medicos: number; especialidades: number;
   citasHoy: number; pendientes: number; atendidas: number; canceladas: number;
 }
+export interface NoAsistidasMedico { medico: string; especialidad: string; inasistencias: number }
