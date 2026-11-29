@@ -15,7 +15,7 @@ export function AvisoServidor() {
       for (let i = 0; i < 8 && vivo; i++) {
         try {
           const r = await fetch(`${BASE}/health`, { signal: ctrl.signal, cache: 'no-store' });
-          if (r.ok) break;
+          if (r.status < 500) break;
         } catch { /* sigue intentando */ }
         await new Promise((ok) => setTimeout(ok, 5000));
       }

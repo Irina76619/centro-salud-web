@@ -30,7 +30,6 @@ export default function App() {
   return (
     <Suspense fallback={<Cargando />}>
     <AvisoServidor />
-    <Routes></Routes>
     <Routes>
       <Route path="/login" element={<Login />} />
 
