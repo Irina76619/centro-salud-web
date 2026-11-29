@@ -33,7 +33,7 @@ export function Marca({ claro = true }: { claro?: boolean }) {
     <div className="flex items-center gap-2.5">
       <Logo className={`size-10 shrink-0 ${claro ? 'text-mint' : 'text-forest'}`} />
       <span className={`text-[15px] font-extrabold leading-[1.05] tracking-tight ${claro ? 'text-white' : 'text-forest'}`}>
-        Centro<br />de Salud
+        HistoriaViva
       </span>
     </div>
   );
